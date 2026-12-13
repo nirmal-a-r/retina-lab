@@ -811,3 +811,46 @@ body:not(.darkroom) > .skip {
     padding: 0 12px;
   }
 }
+
+/* Sample library */
+#samples { margin-top: 24px; border-top: var(--line); }
+.sampleIntro, .sampleNote {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:12px; color:var(--sub);
+}
+.sampleIntro { padding:24px 0; }
+.darkroom #bench .sampleIntro h2 {
+  font: 600 27px/1.2 var(--display); color:var(--white);
+  margin:0; letter-spacing:-.03em;
+}
+.darkroom #bench .sampleIntro p { color:var(--sub); margin:6px 0 0; font-size:16px; }
+.darkroom #bench .sampleIntro .choose:not(:disabled) {
+  background:transparent; color:var(--sub); border:var(--line);
+}
+.darkroom #bench .sampleIntro .choose:hover { color:var(--aqua); border-color:var(--aqua); }
+#sampleGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px; }
+.darkroom #bench #sampleGrid button {
+  display:grid; grid-template-columns:1fr auto; text-align:left;
+  padding:0; overflow:hidden; border-radius:14px; gap:0; background:#10262d;
+}
+#sampleGrid img { grid-column:1/-1; width:100%; aspect-ratio:1.24; object-fit:cover; background:#03090a; }
+#sampleGrid span { padding:11px 0 11px 14px; }
+#sampleGrid b { color:var(--aqua); padding-right:14px; font-size:19px; }
+.darkroom #bench #sampleGrid button:is(:hover,[aria-current]) {
+  border-color:var(--aqua); color:var(--aqua); opacity:1;
+}
+.sampleNote { margin-top:20px; font-size:14px; }
+.sampleNote a { color:var(--aqua); }
+@media(max-width:1050px) { #sampleGrid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:740px) { #sampleGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; } }
+@media(max-width:540px) {
+  #sampleGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sampleIntro { padding:16px 0; }
+  #samples:not([hidden]) { display:flex; flex-direction:column; }
+  .sampleIntro { display:contents; }
+  .sampleIntro > div { padding:16px 0; }
+  .sampleIntro .choose { order:1; align-self:flex-start; margin-top:16px; }
+  #samples { margin-top:12px; }
+  #sampleGrid span { padding:8px 0 8px 10px; }
+  #sampleGrid b { padding-right:10px; }
+}

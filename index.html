@@ -45,7 +45,22 @@
           </div>
           <div id="status" role="status"></div>
           <progress hidden max="1" aria-label="Model download"></progress>
+          <button id="browse" hidden>Browse samples</button>
           <button id="load">Load model · 59.9 MB</button>
+        </div>
+        <div id="samples" hidden>
+          <div class="sampleIntro">
+            <div>
+              <h2>Choose a retina photo</h2>
+              <p>Pick one of 12 samples to see the model’s grade and attention map. No upload needed.</p>
+            </div>
+            <button class="choose">Upload your own</button>
+          </div>
+          <div id="sampleGrid" role="group" aria-label="Public retinal photographs"></div>
+          <div class="sampleNote">
+            <span>Research demo only · First run downloads 59.9 MB. Photos stay on this device.</span>
+            <a href="credits.txt" target="_blank" rel="noopener">Image credits ↗</a>
+          </div>
         </div>
         <div class="instrument">
           <div id="viewer">
@@ -211,7 +226,6 @@
           accept="image/jpeg,image/png"
           multiple
         />
-        <div id="samples" hidden></div>
       </section>
       <section hidden id="pipeline"></section>
       <section hidden id="results"></section>

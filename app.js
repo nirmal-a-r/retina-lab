@@ -110,6 +110,7 @@ const bench = createBench({ imageCanvas, names, grade, distance, pct, argmax });
 function show(item) {
   active = item;
   bench.render(item, items);
+  if (SHOW_SAMPLES) gallery(!item);
   pipeline();
 }
 bench.select((item) => {
@@ -160,7 +161,7 @@ async function run(files = []) {
   bench.pending(true);
   retry = null;
   $("load").disabled = true;
-  document.querySelectorAll(".choose").forEach((b) => (b.disabled = true));
+  document.querySelectorAll(".choose, #sampleGrid button, #browse").forEach((b) => (b.disabled = true));
   try {
     $("status").textContent = "Preparing local model…";
     if (!files.length) await request();
@@ -180,6 +181,7 @@ async function run(files = []) {
     worker?.terminate();
     worker = null;
     retry = files;
+    $("load").hidden = false;
     $("status").textContent = navigator.onLine
       ? e.message
       : "Offline. Reconnect and retry.";
@@ -189,7 +191,7 @@ async function run(files = []) {
     progress.hidden = true;
     busy = false;
     bench.pending(false);
-    document.querySelectorAll(".choose").forEach((b) => (b.disabled = false));
+    document.querySelectorAll(".choose, #sampleGrid button, #browse").forEach((b) => (b.disabled = false));
   }
 }
 $("load").onclick = () => run(retry || []);
@@ -213,21 +215,43 @@ $("viewer").ondrop = (e) => {
   adding = true;
   if (e.dataTransfer.files.length) run([...e.dataTransfer.files]);
 };
+function gallery(open) {
+  $("samples").hidden = !open;
+  $("browse").hidden = !active;
+  $("browse").textContent = open ? "Back to results" : "Browse samples";
+  $("load").hidden = open && !retry;
+  document.querySelector(".instrument").hidden = open;
+  $("collection").hidden = open || !active;
+}
 if (SHOW_SAMPLES) {
-  $("samples").hidden = false;
-  $("samples").className = "controls";
-  for (let i = 0; i < 4; i++) {
-    const b = document.createElement("button");
-    b.textContent = "NEI sample " + (i + 1);
-    b.onclick = async () =>
-      run([
-        new File(
-          [await (await fetch(i + ".jpg")).blob()],
-          "NEI " + (i + 1) + ".jpg",
-          { type: "image/jpeg" },
-        ),
-      ]);
-    $("samples").append(b);
+  $("browse").onclick = () => gallery($("samples").hidden);
+  for (let i = 0; i < 12; i++) {
+    const button = document.createElement("button");
+    const src = i === 8 ? "8.png" : i + ".jpg";
+    const name = "Sample " + String(i + 1).padStart(2, "0");
+    button.innerHTML = `<img alt="" src="${src}"><span>${name}</span><b aria-hidden="true">↗</b>`;
+    button.onclick = async () => {
+      if (busy) return;
+      const grid = $("sampleGrid");
+      grid.inert = true;
+      button.setAttribute("aria-current", "true");
+      $("status").textContent = "Opening " + name + "…";
+      $("bench").scrollIntoView({block: "start"});
+      try {
+        const response = await fetch(src);
+        if (!response.ok) throw Error("Photo unavailable");
+        const blob = await response.blob();
+        adding = false;
+        await run([new File([blob], name + src.slice(-4), { type: blob.type })]);
+        if (!retry) $("bench").focus({preventScroll: true});
+      } catch {
+        $("status").textContent = "Could not open this photo. Try again or choose another.";
+      } finally {
+        grid.inert = false;
+        button.removeAttribute("aria-current");
+      }
+    };
+    $("sampleGrid").append(button);
   }
 }
 function histogram(rgb, label) {

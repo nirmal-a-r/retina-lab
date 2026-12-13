@@ -1,6 +1,6 @@
 # Retina Lab | Diabetic retinopathy grading 
 
-[**Try the live demo**](https://retina-lab-rosy.vercel.app) · Select **NEI sample 2** to run the model in your browser. The first run downloads 59.9 MB.
+[**Try the live demo**](https://retina-lab-rosy.vercel.app) · Select **Sample 02** or any of the other 11 public photos to run the model in your browser. The first run downloads 59.9 MB.
 
 [![Verify grading bench](https://github.com/nirmal-a-r/retina-lab/actions/workflows/verify.yml/badge.svg)](https://github.com/nirmal-a-r/retina-lab/actions/workflows/verify.yml)
 
@@ -85,7 +85,7 @@ The [parity tests](tests/parity.test.cjs) compare preprocessing, logits, grades 
 
 ## Deploy on Vercel
 
-Import this repository with the **Other** framework preset and the repository root as the project directory. The [deployment configuration](vercel.json) builds with `npm run build` and serves `dist`. Vercel builds include the four public sample photos by default. Set `SHOW_SAMPLES=false` to hide them or `SHOW_SAMPLES=true` to enable them in a local build.
+Import this repository with the **Other** framework preset and the repository root as the project directory. The [deployment configuration](vercel.json) builds with `npm run build` and serves `dist`. Local and Vercel builds include 12 [credited sample photos](credits.txt) by default. Set `SHOW_SAMPLES=false` to hide them or `SHOW_SAMPLES=true` to enable them in a local build.
 
 ## Data and scope
 
