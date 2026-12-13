@@ -1,5 +1,7 @@
 # Retina Lab | Diabetic retinopathy grading in the browser
 
+[**Try the live demo**](https://retina-lab-rosy.vercel.app) · Select **NEI sample 2** to run the model in your browser. The first run downloads 59.9 MB.
+
 [![Verify grading bench](https://github.com/nirmal-a-r/retina-lab/actions/workflows/verify.yml/badge.svg)](https://github.com/nirmal-a-r/retina-lab/actions/workflows/verify.yml)
 
 **If you could review only 36 of 366 retinal photographs, which ones would you check first?**
