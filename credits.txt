@@ -5,10 +5,40 @@ OpenCV.js 4.11.0 · Apache 2.0 · opencv-license.txt
 fast-png 6.4.0 · png-license.txt
 Source Sans 3 and Schibsted Grotesk · SIL Open Font License · source-sans-3-license.txt and schibsted-grotesk-license.txt
 
-The optional examples are public-domain National Eye Institute photographs via Wikimedia Commons. The regression tests include resized or converted copies and model overlays.
+Samples 01–04 are public-domain National Eye Institute photographs via Wikimedia Commons. The regression tests include resized or converted copies and model overlays.
 https://commons.wikimedia.org/wiki/File:Fundus_photograph-normal_retina_EDA06.JPG
 https://commons.wikimedia.org/wiki/File:Fundus_retinopathy_EDA03.JPG
 https://commons.wikimedia.org/wiki/File:Fundus_Proliferative_retinopathy_EDA01.JPG
 https://commons.wikimedia.org/wiki/File:Fundus_photo_showing_scatter_laser_surgery_for_diabetic_retinopathy_EDA09.JPG
 
 Bricolage Grotesque and Instrument Sans - SIL Open Font License - bricolage-grotesque-license.txt and instrument-sans-license.txt
+
+Additional gallery photographs via Wikimedia Commons, distributed unchanged.
+
+Sample 05 — Mikael Häggström (CC0)
+https://commons.wikimedia.org/wiki/File:Fundus_photograph_of_normal_left_eye.jpg
+
+Sample 06 — National Eye Institute, National Institutes of Health (photographer credit not given) (Public domain)
+https://commons.wikimedia.org/wiki/File:Diabetic_macular_edema.jpg
+
+Sample 07 — Jan Kaláb from Brno, Czech Republic (CC BY-SA 2.0)
+https://commons.wikimedia.org/wiki/File:Right_eye_fundus_photograph.jpg
+
+Sample 08 — Augenarztpraxis Dr. med. Stephan Kaut (CC0)
+https://commons.wikimedia.org/wiki/File:Fundus-photograph-left.jpg
+
+Sample 09 — Shaofeng Hao, Changyan Liu, Na Li, Yanrong Wu, Dongdong Li, Qingyue Gao, Ziyou Yuan, Guanyan Li, Huilin Li, Jianzhou Yang, and Shengfu Fan. (CC BY 4.0)
+https://commons.wikimedia.org/wiki/File:Fundus_-_diabetic_retinopathy.png
+
+Sample 10 — Mikael Häggström (CC0)
+https://commons.wikimedia.org/wiki/File:Fundus_photograph_of_normal_right_eye.jpg
+
+Sample 11 — Richard Masoner / Cyclelicious (CC BY-SA 2.0)
+https://commons.wikimedia.org/wiki/File:Left_Eye_Retina.jpg
+
+Sample 12 — Augenarztpraxis Dr. med. Stephan Kaut (CC0)
+https://commons.wikimedia.org/wiki/File:Fundus-photograph-right.jpg
+
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
