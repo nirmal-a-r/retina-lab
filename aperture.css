@@ -845,11 +845,10 @@ body:not(.darkroom) > .skip {
 @media(max-width:740px) { #sampleGrid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; } }
 @media(max-width:540px) {
   #sampleGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .sampleIntro { padding:16px 0; }
   #samples:not([hidden]) { display:flex; flex-direction:column; }
   .sampleIntro { display:contents; }
   .sampleIntro > div { padding:16px 0; }
-  .sampleIntro .choose { order:1; align-self:flex-start; margin-top:16px; }
+  .darkroom #bench #samples .sampleIntro .choose { order:1; align-self:flex-start; margin-top:16px; }
   #samples { margin-top:12px; }
   #sampleGrid span { padding:8px 0 8px 10px; }
   #sampleGrid b { padding-right:10px; }
