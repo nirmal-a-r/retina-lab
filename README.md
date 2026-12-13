@@ -1,20 +1,20 @@
-# Retina Lab · Diabetic retinopathy grading in the browser
+# Retina Lab | Diabetic retinopathy grading in the browser
 
-**How much grading accuracy survives model compression, and which mistakes remain?**
+[![Verify grading bench](https://github.com/nirmal-a-r/retina-lab/actions/workflows/verify.yml/badge.svg)](https://github.com/nirmal-a-r/retina-lab/actions/workflows/verify.yml)
 
-Retina Lab runs a five-grade retinal classifier locally in the browser. Compare a fundus photo with its attention map, then explore how four models graded the same 366 held-out APTOS images.
+**If you could review only 36 of 366 retinal photographs, which ones would you check first?**
 
-**50.8% fewer parameters** · **3.60× faster median CPU forward pass** · **0.9175 quadratic weighted kappa**
+Retina Lab lets you run a five-grade model on your own device and explore that question on a held-out dataset. The browser model matched **313 of 366** reference grades, yet it recognized just **6 of 20 severe cases**. The interactive error analysis lets you see where those misses went and test two ways of choosing scans for a second look.
 
-[Try it locally](#quick-start) · [Compare the models](#results) · [Inspect the training code](research/src/losses.py) · [Mobile preview](docs/mobile.png)
+[Quick start](#quick-start) · [Explore the errors](#review-experiment) · [Compare models](#results) · [Mobile preview](docs/mobile.png) · [Training guide](research/README.md)
 
-![Retina Lab showing a National Eye Institute photo, a movable attention loupe, five model scores and a filmstrip](docs/desktop.png)
+![Retina Lab grading bench with a public retinal photograph, attention loupe, grade scores and filmstrip](docs/desktop.png)
 
-> **Research demonstration only.** The ordinal student correctly identified just 6 of 20 severe cases. Scores are uncalibrated and the model has no image suitability check. Do not use it to diagnose disease.
+> **Research demo only.** The scores are uncalibrated. The model cannot tell whether an image is suitable for grading and has no external clinical validation. Use the public examples to explore its behavior.
 
 ## Quick start
 
-Install Node.js 22 or 24. Run these commands from the repository root.
+Install Node.js 22 or 24 and run these commands from the folder containing `package.json`.
 
 ~~~sh
 npm ci
@@ -22,50 +22,55 @@ npm run build
 npm run preview
 ~~~
 
-Open [localhost on port 4173](http://127.0.0.1:4173). No Python server, API key or GPU is needed for inference. The build reconstructs the 59.9 MB ONNX model from three parts in [model/](model/) and verifies its SHA-256 digest. The browser downloads it on demand and caches it when available.
+Open `http://127.0.0.1:4173` while the preview server is running. The [build script](scripts/build.cjs) joins three model parts and verifies their SHA-256 digest on a fresh checkout. The browser downloads the 59.9 MB model on demand and caches it when available. Inference runs locally without a Python server, GPU or API key.
 
-### A two-minute tour
+1. **Bench** — Select [1.jpg](1.jpg) and [0.jpg](0.jpg) from the project folder. These public National Eye Institute examples are separate from APTOS. Switch to **Attention** and move the loupe or divider.
+2. **Pipeline** — Follow a pixel through resizing and contrast enhancement. Compare the five model scores.
+3. **Results** — Find reference grade 4, prediction 2. The browser model assigned moderate disease to 11 of the 29 proliferative cases.
+4. **Errors** — Switch the review budget between 10% and 20%. Watch how many large errors remain outside the queue.
+5. **Loss lab** — Change a teacher logit. Only the distillation component should change among the three loss terms.
 
-1. **Grading bench** — Choose [1.jpg](1.jpg) and [0.jpg](0.jpg) together. These public National Eye Institute photographs are separate from the training dataset. Select **Attention**, then **Divider** to compare the original and the highlighted image. Try **Loupe** for a closer look.
-2. **Pipeline** — Follow one pixel through resizing and local contrast enhancement. Inspect the actual input values and model outputs.
-3. **Results** — Select the cell for reference grade 4 and prediction 2. The ordinal student made that error on 11 of 29 grade-4 images.
-4. **Errors** — Set the review budget to 36 images. Ranking by expected grade distance captured 6 of 14 large errors. Ranking by the lowest top score captured 2. At 73 reviews both captured 8. This is a retrospective comparison on the same test split.
-5. **Loss lab** — Change only the teacher logits. Watch the distillation term change while the two other terms stay fixed.
+## Review experiment
+
+A low winning score tells you that the model has competing answers. It says little about how far apart those answers are. Consider two predictions that both give grade 0 a score of 0.6. If the remaining 0.4 sits on grade 1, the expected distance from the winning grade is 0.4. If it sits on grade 4, that distance rises to 1.6.
+
+The **Errors** view ranks the browser model’s predictions by either the lowest winning score or the largest expected grade distance. It then counts how many errors of at least two grades appeared in the selected rows.
+
+| Images reviewed | Lowest winning score | Largest expected distance |
+|---|---:|---:|
+| 36 of 366 | 2 of 14 | **6 of 14** |
+| 73 of 366 | 8 of 14 | 8 of 14 |
+
+The advantage disappeared at the larger budget. This retrospective comparison uses a previously examined test split. A new cohort would be needed to evaluate a review policy. [Explore the anonymized scores](study.json) · [Inspect the ranking code](app.js)
 
 ## Results
 
-All four runs used the same 366-image test split. Quadratic weighted kappa (QWK) measures agreement beyond chance and penalizes larger grade differences more heavily. A large error is a prediction at least two grades away from the reference.
+All four models were evaluated on the same 366 photographs. Quadratic weighted kappa (QWK) measures agreement beyond chance and gives more weight to larger grade differences.
 
-| Model | Accuracy | QWK | Large errors |
+| Model | Accuracy | QWK | Errors of 2+ grades |
 |---|---:|---:|---:|
 | MaxViT-Tiny teacher | 83.61% | 0.9052 | 21 |
-| ConvNeXt-Nano · cross-entropy | 85.52% | 0.9136 | 14 |
-| ConvNeXt-Nano · standard distillation | **87.43%** | **0.9240** | 14 |
-| ConvNeXt-Nano · ordinal distillation (browser model) | 85.52% | 0.9175 | 14 |
+| ConvNeXt-Nano with cross-entropy | 85.52% | 0.9136 | 14 |
+| ConvNeXt-Nano with standard distillation | **87.43%** | **0.9240** | 14 |
+| ConvNeXt-Nano with ordinal distillation **(browser)** | 85.52% | 0.9175 | 14 |
 
-**The ordinal penalty did not reduce large errors.** Standard knowledge distillation scored highest. The browser serves the ordinal experiment so visitors can inspect its failure cases. Its 30% severe-grade recall illustrates why an overall agreement score alone can be misleading.
+**What changed when we added the ordinal penalty?** The two distilled students disagreed on nine scans. The ordinal student chose grade 2 in all nine, correcting one moderate case while losing four correct mild and four correct severe predictions. The large-error count stayed at 14.
 
-![Comparison of held-out results and the interactive confusion matrix](docs/results.png)
+![Comparison of the trained models and the interactive confusion matrix](docs/results.png)
 
 ### Compression benchmark
 
-| Measure | MaxViT-Tiny | ConvNeXt-Nano |
-|---|---:|---:|
-| Parameters | 30,406,093 | 14,955,765 |
-| Median CPU forward pass | 267.96 ms | 74.35 ms |
-
-The benchmark used single-threaded PyTorch FP32, five warm-ups and 30 timed runs. Browser timing includes decoding, preprocessing and attribution, so it measures a different workload. [Benchmark script](research/src/benchmark.py)
+The ordinal student used **50.8% fewer parameters** (14.96 million versus 30.41 million). Its median CPU forward pass was **3.60× faster** (74.35 ms versus 267.96 ms). The [benchmark](research/src/benchmark.py) used PyTorch FP32, batch size one, one CPU thread, five warm-ups and 30 timed runs. Browser timing also includes image processing and attribution.
 
 ## How it works
 
-- **Training** — A frozen MaxViT-Tiny teacher supplies soft targets to ConvNeXt-Nano. Knowledge distillation transfers information about competing grades. The ordinal loss compares cumulative scores across ordered grades, so errors spanning more grade boundaries receive a larger penalty. [Loss implementation](research/src/losses.py)
-- **Inference** — A [web worker](worker.ts) decodes JPEG or PNG, resizes to 224 × 224, applies contrast-limited adaptive histogram equalization (CLAHE) to luminance, normalizes the input and runs ONNX Runtime Web. Photos stay in browser memory.
-- **Interpretation** — Grad-CAM uses gradients and the final 640 × 7 × 7 feature tensor to highlight regions contributing to the predicted grade. The overlay cannot confirm lesions. [Browser mathematics](core.ts)
-- **Evaluation** — The [study data](study.json) contains reference grades and model scores without image IDs. The [research guide](research/README.md) covers training, evaluation and export.
+- **Training.** A frozen MaxViT-Tiny supplies soft targets to ConvNeXt-Nano. The [ordinal objective](research/src/losses.py) combines cross-entropy, temperature-scaled KL divergence and squared differences between cumulative grade scores. The [research guide](research/README.md) documents the interrupted teacher schedule and reproduction steps.
+- **Browser inference.** A [web worker](worker.ts) decodes JPEG or PNG, resizes to 224 × 224, enhances local contrast on the lightness channel and normalizes the input. ONNX Runtime Web runs the exported model. Selected photographs stay in browser memory.
+- **Explanation.** The [Grad-CAM implementation](core.ts) uses the final 640 × 7 × 7 feature tensor to highlight regions contributing to the selected grade. The overlay cannot establish lesion location.
 
 ## Verification
 
-After building, run the following checks.
+After the build, run the following checks.
 
 ~~~sh
 npm run typecheck
@@ -74,10 +79,14 @@ npx playwright install chromium
 npm run test:browser
 ~~~
 
-The [parity suite](tests/parity.test.cjs) compares browser computations with Python reference fixtures. The [browser tests](tests/bench.spec.cjs) exercise real model inference, error handling, batch review and responsive layouts. GitHub Actions runs these checks on pushes and pull requests.
+The [parity tests](tests/parity.test.cjs) compare preprocessing, logits, grades and overlays with Python fixtures. The [browser test](tests/bench.spec.cjs) exercises inference, cache reuse, error handling, multi-image review and responsive layouts. The [workflow](.github/workflows/verify.yml) runs these checks on pushes and pull requests.
 
-## Data and limitations
+## Deploy on Vercel
 
-[APTOS 2019](https://www.kaggle.com/competitions/aptos2019-blindness-detection) supplied 3,662 labelled images. Identical pixel groups stayed together across splits. Patient-level independence is unknown. Results come from one split and one seed, with no external clinical validation.
+Import this repository with the **Other** framework preset and the repository root as the project directory. The [deployment configuration](vercel.json) builds with `npm run build` and serves `dist`. Vercel builds include the four public sample photos by default. Set `SHOW_SAMPLES=false` to hide them or `SHOW_SAMPLES=true` to enable them in a local build.
 
-The repository excludes APTOS photographs and private fixtures. See [credits](credits.txt) for the public examples and third-party software. Confirm model redistribution rights before making the repository or a hosted build public. Visitors with access to the site can download its weights.
+## Data and scope
+
+The [APTOS 2019 study](https://www.kaggle.com/competitions/aptos2019-blindness-detection) used 2,929 training, 367 validation and 366 test images. Identical decoded images stayed together. Patient-level separation could not be verified. Results represent one split and one seed.
+
+The repository contains [public examples and credits](credits.txt), model parts and anonymous evaluation rows. It excludes APTOS photographs and private fixtures. Anyone with access to a hosted build can download the exported weights.
