@@ -1,4 +1,4 @@
-# Retina Lab | Diabetic retinopathy grading in the browser
+# Retina Lab | Diabetic retinopathy grading 
 
 [**Try the live demo**](https://retina-lab-rosy.vercel.app) · Select **NEI sample 2** to run the model in your browser. The first run downloads 59.9 MB.
 
