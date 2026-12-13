@@ -1,0 +1,14 @@
+Retina Lab
+ONNX Runtime Web 1.22.0 · MIT · ort-license.txt
+OpenCV.js 4.11.0 · Apache 2.0 · opencv-license.txt
+@jsquash/jpeg 1.6.0 · jpeg-license.txt
+fast-png 6.4.0 · png-license.txt
+Source Sans 3 and Schibsted Grotesk · SIL Open Font License · source-sans-3-license.txt and schibsted-grotesk-license.txt
+
+The optional examples are public-domain National Eye Institute photographs via Wikimedia Commons. The regression tests include resized or converted copies and model overlays.
+https://commons.wikimedia.org/wiki/File:Fundus_photograph-normal_retina_EDA06.JPG
+https://commons.wikimedia.org/wiki/File:Fundus_retinopathy_EDA03.JPG
+https://commons.wikimedia.org/wiki/File:Fundus_Proliferative_retinopathy_EDA01.JPG
+https://commons.wikimedia.org/wiki/File:Fundus_photo_showing_scatter_laser_surgery_for_diabetic_retinopathy_EDA09.JPG
+
+Bricolage Grotesque and Instrument Sans - SIL Open Font License - bricolage-grotesque-license.txt and instrument-sans-license.txt

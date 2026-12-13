@@ -1,0 +1,12 @@
+* text=auto
+*.onnx binary
+*.wasm binary
+*.png binary
+*.jpg binary
+*.cam binary
+*.resize binary
+*.enhanced binary
+opencv.js -text linguist-vendored
+ort* -text linguist-vendored
+
+model/*.part* binary

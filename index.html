@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Retina Lab — Diabetic retinopathy grading bench</title>
+    <meta
+      name="description"
+      content="Run a five-grade ConvNeXt model locally and explore compression, attribution and grading errors across 366 APTOS test images."
+    />
+    <meta property="og:title" content="Retina Lab · Grading bench" />
+    <meta property="og:image" content="/preview.png" />
+    <meta
+      property="og:description"
+      content="Explore ordinal distillation and inspect the errors of a compact retinal grading model."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="aperture.css" />
+  </head>
+  <body class="darkroom">
+    <a class="skip" href="#bench">Skip to bench</a>
+    <header>
+      <div class="shell bar">
+        <a href="#bench" class="brand"
+          ><img width="38" height="38" src="mark.svg" alt="" />Retina Lab</a
+        >
+        <button id="menu" aria-expanded="false" aria-controls="navigation">
+          Menu +
+        </button>
+        <nav id="navigation" aria-label="Workspace">
+          <a href="#bench">Bench</a><a href="#pipeline">Pipeline</a
+          ><a href="#results">Results</a><a href="#errors">Errors</a
+          ><a href="#loss">Loss lab</a><a href="#training">Training</a
+          ><a href="#method">Method</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell">
+      <section tabindex="-1" id="bench" aria-label="Retinal grading bench">
+        <div class="bench-head">
+          <div>
+            <small class="kicker">Diabetic retinopathy</small>
+            <h1>Grading bench</h1>
+          </div>
+          <div id="status" role="status"></div>
+          <progress hidden max="1" aria-label="Model download"></progress>
+          <button id="load">Load model · 59.9 MB</button>
+        </div>
+        <div class="instrument">
+          <div id="viewer">
+            <div class="optics">
+              <svg
+                id="bezel"
+                viewBox="-320 -320 640 640"
+                aria-hidden="true"
+              ></svg>
+              <div
+                id="stage"
+                tabindex="0"
+                role="group"
+                aria-label="Retinal viewer. Arrow keys move the loupe or divider, Shift and arrows pan. Plus and minus zoom, zero resets."
+              >
+                <canvas
+                  id="art"
+                  width="900"
+                  height="900"
+                  aria-hidden="true"
+                ></canvas>
+                <div id="empty">
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 25v6q0 4 4 4h24q4 0 4-4v-6M20 27V4M10 14 20 4l10 10"
+                    />
+                  </svg>
+                  <h2>Drop a retina photo</h2>
+                  <p>It never leaves your device</p>
+                  <button class="choose">Choose photo</button>
+                  <small>JPEG or PNG · Up to 16 MiB each</small
+                  ><small class="illustration">Retina illustration</small>
+                </div>
+                <canvas
+                  id="photo"
+                  hidden
+                  aria-label="Retinal photograph"
+                ></canvas>
+              </div>
+              <div class="sides" hidden>
+                <span>Original</span><span id="side"></span>
+              </div>
+            </div>
+            <div
+              class="selector"
+              role="group"
+              id="modes"
+              aria-label="Image view"
+            >
+              <button>Original</button><button disabled>Enhanced</button
+              ><button aria-label="Attention · Grad-CAM" disabled>
+                Attention
+              </button>
+            </div>
+          </div>
+          <aside>
+            <div id="out" aria-live="polite"></div>
+            <button
+              id="toolsToggle"
+              aria-controls="actions"
+              aria-expanded="false"
+            >
+              View controls
+            </button>
+            <div id="actions">
+              <button id="closeTools">Close controls</button>
+              <div class="adjust">
+                <div class="magnify">
+                  <button id="minus" aria-label="Zoom out">−</button
+                  ><output id="zoomLevel">100%</output
+                  ><button id="plus" aria-label="Zoom in">+</button>
+                </div>
+                <button id="reset">Reset view</button
+                ><button id="frame" class="pill" aria-pressed="false">
+                  Full frame
+                </button>
+              </div>
+              <div id="pan" hidden aria-label="Pan photo" role="group">
+                <button aria-label="Move image left" data-x="-.1" data-y="0">
+                  ←
+                </button>
+                <button aria-label="Move image up" data-x="0" data-y="-.1">
+                  ↑
+                </button>
+                <button aria-label="Move image down" data-x="0" data-y=".1">
+                  ↓
+                </button>
+                <button aria-label="Move image right" data-x=".1" data-y="0">
+                  →
+                </button>
+              </div>
+              <div id="compare" hidden class="adjust">
+                <div class="selector">
+                  <button id="loupe">Loupe</button
+                  ><button id="divider">Divider</button>
+                </div>
+                <label id="opacity" hidden
+                  >Opacity<input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="80"
+                  /><output>80%</output></label
+                >
+              </div>
+            </div>
+            <p id="legend" hidden>
+              <i></i>Grad-CAM highlights areas that contributed to the model
+              score. These are not confirmed lesions.
+            </p>
+            <p id="enhanceInfo" hidden>
+              CLAHE adjusts local contrast to bring out faint detail.
+            </p>
+            <div class="footnote">
+              <p id="timing"></p>
+              <p>
+                <strong>Research demo only.</strong> Unsuitable images can still
+                receive a grade. See an eye care professional for medical
+                advice.
+              </p>
+            </div>
+          </aside>
+        </div>
+        <div id="collection" hidden>
+          <div class="film-head">
+            <h2>Your scans <span id="count"></span></h2>
+            <label class="order"
+              ><select id="order" aria-label="Scan order">
+                <option>Least certain first</option>
+                <option>Upload order</option>
+              </select></label
+            >
+            <button
+              id="help"
+              aria-label="How scan ranking works"
+              aria-expanded="false"
+              aria-controls="tip"
+            >
+              ?
+            </button>
+            <div id="tip" role="tooltip" hidden>
+              The number is the average distance from the predicted grade,
+              weighted by the five model scores. Higher values put more weight
+              on distant grades. This measures score spread, not the chance of a
+              mistake.
+            </div>
+            <button class="choose add">＋ Add scans</button>
+          </div>
+          <div id="queue"></div>
+        </div>
+        <input
+          type="file"
+          id="files"
+          hidden
+          accept="image/jpeg,image/png"
+          multiple
+        />
+        <div id="samples" hidden></div>
+      </section>
+      <section hidden id="pipeline"></section>
+      <section hidden id="results"></section>
+      <section hidden id="errors"></section>
+      <section hidden id="loss"></section>
+      <section hidden id="training"></section>
+      <section hidden id="method"></section>
+    </main>
+    <footer class="shell">
+      Retina Lab · APTOS 2019 research study
+      <a href="#method">Methods and limitations</a>
+    </footer>
+    <script src="app.js" defer></script>
+  </body>
+</html>

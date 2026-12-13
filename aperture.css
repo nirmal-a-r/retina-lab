@@ -1,0 +1,813 @@
+@font-face {
+  font-family: Aperture;
+  src: url(bricolage-grotesque.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Instrument;
+  src: url(instrument-sans.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+body.darkroom {
+  --deep: #061318;
+  --plate: #0d232b;
+  --white: #eef4f3;
+  --ink: #0c2027;
+  --aqua: #5fd4c4;
+  --teal: #0b6b6f;
+  --error: #e0664f;
+  --g0: #cfe8e4;
+  --g1: #8fd0cb;
+  --g2: #55a9c9;
+  --g3: #7385d6;
+  --g4: #a57ddb;
+  --sub: #a7bec3;
+  --wire: #29424a;
+  --line: 1px solid var(--wire);
+  --step: 8px;
+  --pill: 50px;
+  --surface: 6px;
+  --display: Aperture, system-ui, sans-serif;
+  --body: Instrument, system-ui, sans-serif;
+  --lens: min(65vh, 46vw, 760px);
+  color: var(--white);
+  background: var(--deep);
+  font: 17px/1.5 var(--body);
+  font-variant-numeric: normal;
+}
+.darkroom
+  #bench
+  :where(
+    #viewer,
+    #stage,
+    #empty,
+    #photo,
+    #empty h2,
+    #empty small,
+    aside,
+    #grade,
+    #out p,
+    .rail,
+    .rail li,
+    .rail li *,
+    #timing,
+    #queue,
+    #queue button,
+    #load,
+    #status,
+    .choose
+  ) {
+  all: revert;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.darkroom [hidden] {
+  display: none !important;
+}
+.darkroom {
+  min-height: 100vh;
+}
+.darkroom .shell {
+  width: min(1320px, 92%);
+  margin: auto;
+}
+.skip {
+  position: fixed;
+  z-index: 20;
+  left: 12px;
+  top: -100px;
+  background: white;
+  padding: 12px;
+}
+.skip:focus {
+  top: 8px;
+}
+.darkroom header {
+  background: #061318ed;
+  border-bottom: var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.darkroom .bar {
+  min-height: 72px;
+}
+.darkroom .brand {
+  color: var(--white);
+  font: 700 24px var(--display);
+}
+.darkroom nav a {
+  color: var(--sub);
+  font-size: 15px;
+  padding: 23px 0 20px;
+}
+.darkroom nav .active,
+.darkroom nav a:hover {
+  border-color: var(--aqua);
+  color: var(--aqua);
+  text-decoration: none;
+}
+.darkroom #bench {
+  padding: 32px 0 56px;
+  outline: none;
+}
+.darkroom #bench :is(button, select),
+.darkroom #menu {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: var(--line);
+  background: var(--plate);
+  border-radius: var(--pill);
+  color: var(--white);
+  font: 600 15px var(--body);
+  padding: 0 18px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.darkroom #bench :is(button):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.darkroom #bench :is(button, select):hover:not(:disabled) {
+  border-color: var(--aqua);
+  color: var(--aqua);
+  background: #15353d;
+  text-decoration: none;
+}
+.darkroom #bench :is(button):active:not(:disabled) {
+  background: #215057;
+}
+.darkroom :focus-visible,
+.darkroom #bench :focus-visible {
+  outline: 3px solid var(--aqua);
+  outline-offset: 3px;
+}
+.darkroom #bench .choose:not(:disabled),
+.darkroom
+  #bench
+  :is(#actions, #modes)
+  button[aria-pressed="true"]:not(:disabled) {
+  background: var(--aqua);
+  color: var(--deep);
+  border-color: transparent;
+}
+.darkroom #bench #load:disabled {
+  background: none;
+  opacity: 1;
+  color: var(--aqua);
+  border-color: transparent;
+}
+.darkroom #bench #load:disabled:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+.bench-head,
+.adjust,
+.selector,
+.magnify,
+.film-head,
+.order,
+#opacity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.bench-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.bench-head > div:first-child {
+  margin-right: auto;
+}
+.darkroom #bench #status {
+  color: var(--aqua);
+  max-width: 42ch;
+  font-size: 15px;
+}
+.darkroom #bench #status:empty {
+  display: none;
+}
+.bench-head progress {
+  accent-color: var(--aqua);
+  max-width: 100%;
+}
+.darkroom #bench h1 {
+  font: 620 48px/1.08 var(--display);
+  letter-spacing: -0.045em;
+  margin: 4px 0;
+}
+.darkroom .kicker {
+  display: block;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font: 600 13px/1.4 var(--body);
+  color: var(--aqua);
+}
+.instrument {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: center;
+  margin: 8px 0 32px;
+}
+.darkroom #bench #viewer {
+  grid-column: span 7;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  position: relative;
+}
+.optics {
+  width: min(100%, max(540px, 71vh));
+  position: relative;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #17454e75 30%, transparent 70%);
+}
+#bezel {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+}
+.darkroom #bench #stage {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #020a0d;
+  box-shadow:
+    0 0 0 2px #52676b,
+    0 0 0 5px #102a30;
+}
+.darkroom #bench .square #stage {
+  border-radius: 6px;
+}
+.square #bezel {
+  opacity: 0.25;
+}
+.darkroom #bench #viewer.drag #stage {
+  outline: 3px solid var(--aqua);
+}
+.darkroom #bench #photo,
+#art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.darkroom #bench .move #photo {
+  cursor: grab;
+}
+.darkroom #bench .move #photo:active {
+  cursor: grabbing;
+}
+.darkroom #bench #empty {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  background: radial-gradient(#071419f7 0%, #071419af 36%, #07141925 80%);
+}
+.darkroom #bench #empty svg {
+  color: var(--aqua);
+  margin-bottom: 12px;
+}
+.darkroom #bench #empty h2 {
+  font: 600 32px/1.2 var(--display);
+  letter-spacing: -0.035em;
+}
+.darkroom #bench #empty p {
+  margin: 6px 0 18px;
+}
+.darkroom #bench #empty small {
+  font-size: 14px;
+  margin-top: 12px;
+}
+.darkroom #bench #empty .illustration {
+  position: absolute;
+  bottom: 9%;
+  color: #fff;
+  font-size: 13px;
+  background: #071419aa;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.sides {
+  position: absolute;
+  top: 24%;
+  left: 26%;
+  right: 26%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.sides span {
+  background: #061318e8;
+  padding: 5px 12px;
+  border-radius: 40px;
+  font-size: 14px;
+}
+.darkroom #bench :is(.selector, .magnify) {
+  gap: 0;
+  border: var(--line);
+  padding: 4px;
+  border-radius: 40px;
+  background: var(--plate);
+  width: fit-content;
+}
+.darkroom #bench :is(.selector, .magnify) button {
+  border: 1px solid transparent;
+  background: transparent;
+}
+.darkroom #bench .magnify button {
+  padding: 0 8px;
+}
+.darkroom #bench :is(#minus, #plus) {
+  font-size: 22px;
+}
+.darkroom #bench aside {
+  grid-column: span 5;
+  padding: 24px 32px;
+  border-left: var(--line);
+  min-width: 0;
+}
+.darkroom #bench #grade {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font: 600 48px/1.1 var(--display);
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+#grade em {
+  font: 620 72px/0.95 var(--display);
+}
+.darkroom #bench #out p {
+  color: var(--sub);
+  max-width: 40ch;
+}
+.darkroom #bench #out .score {
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.score strong {
+  font: 600 24px var(--body);
+}
+.darkroom #bench .rail {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 24px 0;
+  border-block: var(--line);
+}
+.darkroom .rail:before {
+  display: none;
+}
+.darkroom #bench .rail li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 128px 1fr 58px;
+  gap: 12px;
+  font: 500 16px var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.darkroom #bench .rail li i {
+  display: block;
+  height: 8px;
+  background: #18323a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.darkroom .rail i:after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform: scaleX(var(--score));
+  transform-origin: left;
+}
+.darkroom #bench .rail li b {
+  text-align: right;
+}
+.adjust {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#opacity {
+  gap: 8px;
+  font-size: 14px;
+}
+#opacity input {
+  width: 90px;
+  accent-color: var(--aqua);
+  height: 44px;
+}
+#opacity output {
+  width: 38px;
+}
+#legend,
+#enhanceInfo,
+.footnote,
+.darkroom footer {
+  font: 400 15px/1.5 var(--body);
+  color: var(--sub);
+  max-width: 65ch;
+}
+#legend i {
+  display: inline-block;
+  width: 48px;
+  height: 8px;
+  background: linear-gradient(90deg, #1a4047, #2ff3e0, white);
+  margin-right: 8px;
+}
+.darkroom #bench #timing {
+  color: var(--white);
+  margin: 20px 0 8px;
+}
+.darkroom #bench :is(#toolsToggle, #closeTools) {
+  display: none;
+}
+#collection {
+  border-top: var(--line);
+  padding: 24px 0;
+  position: relative;
+}
+.film-head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.film-head h2 {
+  font: 600 24px var(--display);
+  margin: 0 auto 0 0;
+}
+#count {
+  color: var(--sub);
+  margin-left: 6px;
+}
+.darkroom #bench #help {
+  padding: 0;
+}
+#tip {
+  position: absolute;
+  top: 76px;
+  right: 0;
+  width: min(100%, 390px);
+  background: var(--white);
+  color: var(--ink);
+  padding: 16px;
+  border-radius: 6px;
+  z-index: 2;
+}
+.darkroom #bench #queue {
+  display: flex;
+  gap: 12px;
+  overflow: auto;
+  padding: 12px 4px;
+  align-items: center;
+}
+.darkroom #bench #queue button:not(:last-child) {
+  flex-direction: column;
+  white-space: nowrap;
+  gap: 5px;
+  background: none;
+  color: var(--white);
+  padding: 8px;
+  border-radius: 6px;
+  border-color: transparent;
+  font-size: 14px;
+  min-width: 112px;
+}
+.darkroom #bench #queue button:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#queue canvas {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--tone);
+  padding: 3px;
+}
+#queue small {
+  color: var(--sub);
+  font-size: 14px;
+}
+.darkroom #bench #queue button[aria-pressed="true"] {
+  background: var(--plate);
+  border-color: var(--aqua);
+}
+.darkroom footer.shell {
+  max-width: 1320px;
+  border-top: var(--line);
+  padding: 24px 0;
+}
+.darkroom footer a {
+  color: var(--aqua);
+}
+@media (max-width: 1439px) {
+  .instrument {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+    margin: 12px auto;
+  }
+  .darkroom #bench :is(aside, #viewer) {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .darkroom #bench aside {
+    border: 0;
+    padding: 24px 0;
+  }
+}
+@media (max-width: 920px) {
+  .darkroom .bar {
+    min-height: 64px;
+    flex-direction: row;
+  }
+  .darkroom #menu {
+    display: inline-flex;
+  }
+  .darkroom nav {
+    display: none;
+  }
+  .darkroom nav.open {
+    display: grid;
+    position: fixed;
+    inset: auto 0 0;
+    grid-template-columns: 1fr 1fr;
+    padding: 24px;
+    gap: 0;
+    background: var(--plate);
+    box-shadow: 0 -20px 60px #0008;
+    z-index: 6;
+  }
+  .darkroom nav a {
+    padding: 14px;
+  }
+}
+@media (max-width: 767px) {
+  .darkroom .shell {
+    width: calc(100% - 32px);
+  }
+  .darkroom #bench {
+    padding: 24px 0 40px;
+  }
+  .darkroom #bench h1 {
+    font-size: 40px;
+  }
+  .bench-head {
+    gap: 8px;
+  }
+  .darkroom #bench #load {
+    font-size: 14px;
+    padding: 0 14px;
+  }
+  .darkroom #bench #load:disabled {
+    padding: 0;
+    min-height: 24px;
+  }
+  .darkroom #bench #empty svg {
+    display: none;
+  }
+  .darkroom #bench #empty h2 {
+    font-size: 22px;
+  }
+  .darkroom #bench #empty p {
+    font-size: 14px;
+    margin: 4px 0 12px;
+  }
+  .darkroom #bench #empty small {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .darkroom #bench #empty .illustration {
+    bottom: 7%;
+    font-size: 12px;
+  }
+  .darkroom #bench .selector button {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .darkroom #bench aside {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .darkroom #bench #grade {
+    font-size: 36px;
+    margin: 8px 0;
+  }
+  #grade em {
+    font-size: 48px;
+  }
+  .darkroom #bench .rail li {
+    font-size: 15px;
+    grid-template-columns: 110px 1fr 54px;
+  }
+  .sides {
+    left: 21%;
+    right: 21%;
+  }
+  .sides span {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  .darkroom #bench :is(#toolsToggle, #closeTools) {
+    display: inline-flex;
+    align-self: flex-start;
+  }
+  .darkroom #bench #toolsToggle {
+    order: -1;
+    align-self: center;
+    margin-bottom: 20px;
+  }
+  .darkroom #bench #toolsToggle:disabled {
+    display: none;
+  }
+  #actions {
+    display: none;
+  }
+  #actions.open {
+    display: grid;
+    position: fixed;
+    inset: auto 0 0;
+    gap: 8px;
+    background: var(--deep);
+    padding: 20px 16px;
+    z-index: 7;
+    border-top: var(--line);
+    max-height: 75dvh;
+    overflow: auto;
+    box-shadow: 0 -16px 50px #0007;
+  }
+  .darkroom #bench #closeTools {
+    justify-self: end;
+  }
+  #legend,
+  #enhanceInfo {
+    margin: 12px 0;
+  }
+  .film-head h2 {
+    width: 100%;
+  }
+  .darkroom #bench .film-head :is(select, .choose) {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .darkroom footer {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+.darkroom main.shell {
+  padding: 0;
+}
+.darkroom #bench #empty p,
+.darkroom #bench .footnote p {
+  color: inherit;
+}
+.darkroom #bench .footnote p {
+  margin: 8px 0 0;
+}
+.darkroom #bench .footnote strong {
+  color: var(--white);
+}
+.darkroom #bench #empty svg {
+  position: static;
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+}
+.darkroom #bench .rail li[aria-current] {
+  color: var(--tone);
+  font-weight: 700;
+}
+.darkroom #bench .rail li[aria-current] i {
+  box-shadow: 0 0 10px #55a9c921;
+}
+.darkroom #bench .rail li span {
+  letter-spacing: 0;
+}
+.darkroom #bench #load:disabled {
+  opacity: 1;
+}
+.darkroom #bench #status {
+  overflow-wrap: anywhere;
+}
+.darkroom #bench #queue button:not(:last-child):hover {
+  border-color: var(--aqua);
+}
+.darkroom #bench #queue button[aria-pressed="true"]:not(:last-child) {
+  background: var(--plate);
+  border-color: var(--aqua);
+}
+.darkroom #bench button:focus-visible {
+  outline-offset: 2px;
+}
+@media (min-width: 921px) {
+  .darkroom #menu {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .darkroom #bench #empty svg {
+    display: none;
+  }
+  .darkroom #bench .film-head .add {
+    order: -1;
+    margin-left: auto;
+  }
+  .darkroom #bench .film-head h2 {
+    order: -2;
+    width: auto;
+  }
+  .darkroom #bench .order {
+    flex: 1 0 75%;
+  }
+  .darkroom #bench #order {
+    width: 100%;
+  }
+  .darkroom #bench #tip {
+    top: 124px;
+  }
+  .darkroom #bench #grade {
+    font-size: clamp(29px, 9vw, 36px);
+  }
+}
+
+body:not(.darkroom) > .skip {
+  display: none;
+}
+.darkroom #bench #zoomLevel {
+  font: 600 15px var(--body);
+  width: 54px;
+  text-align: center;
+}
+.darkroom #bench #pan {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.darkroom #bench #pan button {
+  padding: 0;
+  font-size: 20px;
+}
+.sides.edge {
+  top: 5%;
+  left: 20%;
+  right: 20%;
+}
+.sides.edge span:first-child:before {
+  content: "← ";
+}
+.sides.edge span:last-child:after {
+  content: " →";
+}
+.darkroom #bench #stage:focus-visible {
+  outline: 3px solid var(--aqua);
+  outline-offset: 4px;
+}
+.darkroom #bench #empty .choose {
+  background: var(--aqua);
+  color: var(--deep);
+}
+.darkroom #bench #empty .choose:hover {
+  background: #9fece0;
+}
+.darkroom #bench #viewer[aria-busy="true"] #stage {
+  outline: 2px solid var(--aqua);
+}
+.darkroom #bench .magnify button {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 767px) {
+  .darkroom #bench #actions .adjust:first-of-type {
+    justify-content: flex-start;
+  }
+  .darkroom #bench #actions #reset,
+  .darkroom #bench #actions #frame {
+    padding: 0 12px;
+  }
+}
