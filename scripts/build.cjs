@@ -18,11 +18,11 @@ const file = "student.onnx",
   bytes = fs.readFileSync(file),
   digest = crypto.createHash("sha256").update(bytes).digest("hex");
 const model = "student-" + digest.slice(0, 12) + ".onnx";
-const samples = (process.env.SHOW_SAMPLES ?? (process.env.VERCEL === "1" ? "true" : "false")) === "true";
+const samples = (process.env.SHOW_SAMPLES ?? "true") === "true";
 for (const name of fs.readdirSync(out)) {
   if (/^student-[a-f0-9]{12}\.onnx$/.test(name) && name !== model)
     fs.unlinkSync(path.join(out, name));
-  if (!samples && /^[0-3]\.jpg$/.test(name))
+  if (!samples && /^\d+\.(jpg|png)$/.test(name))
     fs.unlinkSync(path.join(out, name));
 }
 function copy(name, to = path.basename(name)) {
@@ -45,7 +45,7 @@ for (const f of [
   "opencv-license.txt",
 ])
   copy(f);
-if (samples) for (let i = 0; i < 4; i++) copy(i + ".jpg");
+if (samples) for (let i = 0; i < 12; i++) copy(i === 8 ? "8.png" : i + ".jpg");
 for (const f of [
   "source-sans-3",
   "schibsted-grotesk",
