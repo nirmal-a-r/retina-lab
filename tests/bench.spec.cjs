@@ -118,7 +118,24 @@ test("production bench and study tools", async ({ page }) => {
     if (r.url().endsWith(".onnx")) models.push(r.url());
   });
   await page.reload();
-  await page.locator("#load").click();
+  const samples = page.locator("#sampleGrid button");
+  if (await page.locator("#samples").isVisible()) {
+    await expect(samples).toHaveCount(12);
+    await expect(page.locator(".instrument")).toBeHidden();
+    await page.setViewportSize({ width: 375, height: 810 });
+    await page.screenshot({ path: "test-results/gallery-mobile.png" });
+    for (let i = 0; i < 12; i++) {
+      await samples.nth(i).click();
+      await expect(page.locator("#samples")).toBeHidden({ timeout: 30000 });
+      await expect(page.locator("#timing")).toContainText("ms locally");
+      await expect(page.locator("#queue button[aria-pressed=true]")).toHaveAttribute("title",
+        "Sample " + String(i + 1).padStart(2, "0") + (i === 8 ? ".png" : ".jpg"),
+      );
+      if (i < 11) await page.locator("#browse").click();
+    }
+  } else {
+    await page.locator("#load").click();
+  }
   await expect(page.locator("#load")).toHaveText("Model ready", {
     timeout: 30000,
   });
